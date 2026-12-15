@@ -9,6 +9,8 @@
 <style>
   body{font:15px/1.5 system-ui,sans-serif;background:#111;color:#eee;margin:0;padding:40px 24px;max-width:560px}
   a{color:#8cf}
+  a.btn{display:inline-block;margin:8px 0 16px;padding:14px 22px;border-radius:10px;background:#d97757;color:#111;font-weight:600;font-size:17px;text-decoration:none}
+  a.btn:focus-visible{outline:3px solid #8cf;outline-offset:3px}
   .mute{color:#999;font-size:13px}
 </style>
 </head>
@@ -37,17 +39,19 @@
   }
   if (!to) { msg.textContent = 'Este link no trae una sesión de Claude.'; return; }
   history.replaceState(null, '', location.pathname); // keep the text out of the address bar
+  // Chrome lets a page open Claude only from a click in it, so the page offers one button.
   const a = document.createElement('a');
-  a.href = to; a.textContent = 'tocá acá';
-  msg.textContent = 'Abriendo Claude… Si no se abrió, ';
+  a.href = to; a.className = 'btn'; a.textContent = s ? 'Abrir la sesión en Claude' : 'Abrir la sesión nueva en Claude';
+  msg.textContent = '';
   msg.appendChild(a);
+  a.focus();
   document.getElementById('first').hidden = false;
   // Chrome's "Open Claude?" question also takes the focus, so closing right away would cancel it.
   // Close a while after the focus leaves, and not if it comes back (the question was dismissed).
   let t = null;
   window.addEventListener('blur', () => { clearTimeout(t); t = setTimeout(() => window.close(), 8000); });
   window.addEventListener('focus', () => clearTimeout(t));
-  location.href = to;
+  location.href = to; // works where the browser allows it without a click
 })();
 </script>
 </body>
