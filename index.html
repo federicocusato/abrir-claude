@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Abrir en Claude</title>
+<style>
+  body{font:15px/1.5 system-ui,sans-serif;background:#111;color:#eee;margin:0;padding:40px 24px;max-width:560px}
+  a{color:#8cf}
+  .mute{color:#999;font-size:13px}
+</style>
+</head>
+<body>
+<p id="msg">Abriendo Claude…</p>
+<p id="first" class="mute" hidden>La primera vez Chrome pregunta si querés abrir Claude: marcá «Permitir siempre» y aceptá. Después es un clic.</p>
+<script>
+// Turns a link into a Claude desktop link, so pages that can open only https links can reach Claude.
+// Everything comes after the #, which the browser never sends to the server.
+//   #s=<local_id>               opens that Claude Code session
+//   #q=<text>&folder=<path>     opens a new Claude Code draft with that text in that folder
+(function () {
+  const p = new URLSearchParams(location.hash.slice(1));
+  const msg = document.getElementById('msg');
+  let to = null;
+  const s = p.get('s');
+  if (s && /^local_[A-Za-z0-9-]{1,64}$/.test(s)) {
+    to = 'claude://code/continue?session=' + s;
+  } else if (p.has('q') || p.has('folder')) {
+    const n = new URLSearchParams();
+    const q = (p.get('q') || '').slice(0, 6000).replace(/^\/+/, '');
+    if (q) n.set('q', q);
+    const f = p.get('folder');
+    if (f) n.set('folder', f);
+    to = 'claude://code/new?' + n.toString();
+  }
+  if (!to) { msg.textContent = 'Este link no trae una sesión de Claude.'; return; }
+  history.replaceState(null, '', location.pathname); // keep the text out of the address bar
+  const a = document.createElement('a');
+  a.href = to; a.textContent = 'tocá acá';
+  msg.textContent = 'Abriendo Claude… Si no se abrió, ';
+  msg.appendChild(a);
+  document.getElementById('first').hidden = false;
+  // Claude taking the focus means the link went through: this tab is no longer needed.
+  window.addEventListener('blur', () => setTimeout(() => window.close(), 300));
+  location.href = to;
+})();
+</script>
+</body>
+</html>
