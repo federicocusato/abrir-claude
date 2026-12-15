@@ -42,8 +42,11 @@
   msg.textContent = 'Abriendo Claude… Si no se abrió, ';
   msg.appendChild(a);
   document.getElementById('first').hidden = false;
-  // Claude taking the focus means the link went through: this tab is no longer needed.
-  window.addEventListener('blur', () => setTimeout(() => window.close(), 300));
+  // Chrome's "Open Claude?" question also takes the focus, so closing right away would cancel it.
+  // Close a while after the focus leaves, and not if it comes back (the question was dismissed).
+  let t = null;
+  window.addEventListener('blur', () => { clearTimeout(t); t = setTimeout(() => window.close(), 8000); });
+  window.addEventListener('focus', () => clearTimeout(t));
   location.href = to;
 })();
 </script>
